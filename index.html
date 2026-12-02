@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#10131b">
+  <meta name="description" content="MikeAI — your personal AI workspace">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+  <title>MikeAI</title>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand"><div class="brand-mark">M</div><div><strong>MikeAI</strong><small>Your personal AI</small></div></div>
+      <button id="settingsBtn" class="icon-btn" aria-label="Settings">⚙</button>
+    </header>
+    <nav class="tabs" aria-label="Main sections">
+      <button class="tab active" data-view="chat">Chat</button>
+      <button class="tab" data-view="browser">Web</button>
+      <button class="tab" data-view="media">Create</button>
+      <button class="tab" data-view="memory">Memory</button>
+    </nav>
+
+    <main>
+      <section id="view-chat" class="view active">
+        <div class="section-heading"><div><h1>Chat</h1><p>Ask MikeAI anything.</p></div><button id="newChatBtn" class="quiet-btn">＋ New chat</button></div>
+        <div id="chatList" class="chat-list" aria-live="polite"></div>
+        <form id="chatForm" class="composer">
+          <textarea id="prompt" rows="2" placeholder="Message MikeAI…" aria-label="Message MikeAI"></textarea>
+          <div class="composer-bottom"><span id="connectionState" class="status">Set up a model in Settings</span><button class="send-btn" type="submit">Send ↑</button></div>
+        </form>
+      </section>
+
+      <section id="view-browser" class="view">
+        <div class="section-heading"><div><h1>Web</h1><p>Search the web or open a site.</p></div></div>
+        <form id="searchForm" class="search-form"><input id="webQuery" placeholder="Search the web or enter a URL" autocomplete="off"><button type="submit">Go</button></form>
+        <div class="browser-note"><strong>MikeAI Web</strong><p>For privacy and compatibility, websites open in a separate browser tab. Return here to keep chatting. Paste text or a link into Chat to discuss it.</p></div>
+        <div class="quick-sites">
+          <a href="https://www.google.com" target="_blank" rel="noopener">Google ↗</a>
+          <a href="https://duckduckgo.com" target="_blank" rel="noopener">DuckDuckGo ↗</a>
+          <a href="https://www.wikipedia.org" target="_blank" rel="noopener">Wikipedia ↗</a>
+        </div>
+      </section>
+
+      <section id="view-media" class="view">
+        <div class="section-heading"><div><h1>Create</h1><p>Connect an image or video generation service.</p></div></div>
+        <div class="panel">
+          <label for="mediaPrompt">Describe what you want to create</label>
+          <textarea id="mediaPrompt" rows="4" placeholder="A cinematic photo of…"></textarea>
+          <div class="two-col"><label>Type<select id="mediaType"><option value="image">Image</option><option value="video">Video</option></select></label><label>Provider endpoint<input id="mediaEndpoint" placeholder="https://your-service.example/generate"></label></div>
+          <button id="generateBtn" class="primary-btn">Send generation request</button>
+          <p class="hint">This sends your prompt to the endpoint you configure. Provider-specific authentication and request formats may need an adapter; never put a secret API key in a public website.</p>
+          <div id="mediaResult" class="result-box">Your generated result or provider response will appear here.</div>
+        </div>
+      </section>
+
+      <section id="view-memory" class="view">
+        <div class="section-heading"><div><h1>Memory</h1><p>Notes saved on this iPhone.</p></div></div>
+        <form id="memoryForm" class="memory-form"><textarea id="memoryInput" rows="3" placeholder="Add something MikeAI should remember…"></textarea><button class="primary-btn" type="submit">Save memory</button></form>
+        <div id="memoryList" class="memory-list"></div>
+        <p class="hint">Memory and chat history are stored in this browser on this device. Clearing Safari website data can erase them. They do not automatically sync to other devices.</p>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="settingsDialog">
+    <form method="dialog" class="dialog-head"><div><h2>MikeAI settings</h2><p>Connect a model and personalize the assistant.</p></div><button class="icon-btn" value="cancel" aria-label="Close">✕</button></form>
+    <div class="settings-body">
+      <label>Model API endpoint<input id="apiEndpoint" placeholder="https://your-server.example/v1/chat/completions"></label>
+      <label>Model name<input id="modelName" placeholder="model-name"></label>
+      <label>API key <input id="apiKey" type="password" placeholder="Optional; stored on this device"></label>
+      <label>Assistant personality<textarea id="personality" rows="3">You are MikeAI, a practical, friendly personal assistant. Be direct, honest about limitations, and explain things clearly.</textarea></label>
+      <label class="check-row"><input id="useMemory" type="checkbox" checked> Include saved memory in chat requests</label>
+      <button id="saveSettingsBtn" class="primary-btn" type="button">Save settings</button>
+      <p class="hint">Works with an OpenAI-compatible chat-completions endpoint, including a server you control. This starter does not include a bundled on-device language model. For private local inference, connect a compatible model server on your own network; hosting it on this same iPhone is not supported by this starter.</p>
+    </div>
+  </dialog>
+  <script src="app.js"></script>
+</body>
+</html>
