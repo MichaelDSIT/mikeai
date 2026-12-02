@@ -1,10 +1,27 @@
 
+export async function onRequestGet() {
+  return Response.json({
+    ok: true,
+    message: "MikeAI API function is deployed."
+  });
+}
+
 export async function onRequestPost({ request, env }) {
   try {
     const body = await request.json();
 
     if (!Array.isArray(body.messages)) {
-      return Response.json({ error: "Messages are required." }, { status: 400 });
+      return Response.json(
+        { error: "Messages are required." },
+        { status: 400 }
+      );
+    }
+
+    if (!env.CF_ACCOUNT_ID || !env.CLOUDFLARE_API_TOKEN) {
+      return Response.json(
+        { error: "Cloudflare AI environment variables are missing." },
+        { status: 500 }
+      );
     }
 
     const response = await fetch(
@@ -27,20 +44,31 @@ export async function onRequestPost({ request, env }) {
 
     if (!response.ok) {
       return Response.json(
-        { error: data.errors?.[0]?.message || "Cloudflare AI request failed." },
+        {
+          error:
+            data.errors?.[0]?.message ||
+            "Cloudflare AI request failed."
+        },
         { status: response.status }
       );
     }
 
     return Response.json({
-      choices: [{
-        message: {
-          role: "assistant",
-          content: data.result?.response || "The model returned an empty response."
+      choices: [
+        {
+          message: {
+            role: "assistant",
+            content:
+              data.result?.response ||
+              "The model returned an empty response."
+          }
         }
-      }]
+      ]
     });
   } catch (error) {
-    return Response.json({ error: error.message }, { status: 500 });
+    return Response.json(
+      { error: error.message || "An unexpected server error occurred." },
+      { status: 500 }
+    );
   }
 }
