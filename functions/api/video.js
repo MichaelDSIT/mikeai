@@ -9,7 +9,9 @@ export async function onRequestPost({ request, env }) {
     if (limited) return limited;
 
     if (!env.API18_KEY) return jsonError("API18_KEY is missing.", 500);
-    const parsed = await readJsonBody(request, 12 * 1024);\n    if (parsed.response) return parsed.response;\n    const body = parsed.body;
+    const parsed = await readJsonBody(request, 12 * 1024);
+    if (parsed.response) return parsed.response;
+    const body = parsed.body;
 
     if (typeof body.image !== "string" || !/^https:\/\//i.test(body.image) ||
         typeof body.prompt !== "string" || !body.prompt.trim() || body.prompt.length > 2500)
