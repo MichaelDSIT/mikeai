@@ -553,68 +553,6 @@ async function generateZeus(image, prompt, resolution, duration) {
   return url;
 }
 
-// MINIMAX VIDEO GENERATION
-
-async function generateMiniMax(image, prompt, resolution, duration, result) {
-  const response = await fetch("/api/minimax", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify({
-      image,
-      prompt,
-      resolution,
-      duration
-    })
-  });
-
-  const data = await response.json();
-
-  if (!response.ok || !data.request_id) {
-    throw new Error(data.error || "MiniMax could not start generation.");
-  }
-
-  const requestId = data.request_id;
-  const maxAttempts = 90;
-
-  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
-    showMessage(
-      result,
-      "MiniMax is generating your video…\n" +
-      "Checking progress (" + attempt + "/" + maxAttempts + ")."
-    );
-
-    await new Promise(resolve => setTimeout(resolve, 5000));
-
-    const statusResponse = await fetch(
-      "/api/minimax-status?id=" + encodeURIComponent(requestId)
-    );
-
-    const statusData = await statusResponse.json();
-
-    if (!statusResponse.ok) {
-      throw new Error(statusData.error || "MiniMax status check failed.");
-    }
-
-    if (statusData.status === "FAILED") {
-      throw new Error(statusData.error || "MiniMax generation failed.");
-    }
-
-    if (statusData.status === "COMPLETED") {
-      if (!statusData.video) {
-        throw new Error("MiniMax completed but returned no video URL.");
-      }
-
-      return statusData.video;
-    }
-  }
-
-  throw new Error(
-    "Generation is taking longer than expected. Your request may still be processing. Try again later."
-  );
-}
-
 // MAIN VIDEO GENERATION BUTTON
 
 $("generateBtn").onclick = async () => {
@@ -650,22 +588,12 @@ $("generateBtn").onclick = async () => {
   try {
     let videoUrl;
 
-    if (provider === "minimax") {
-      videoUrl = await generateMiniMax(
-        image,
-        prompt,
-        resolution.toUpperCase(),
-        duration,
-        result
-      );
-    } else {
-      videoUrl = await generateZeus(
-        image,
-        prompt,
-        resolution.toLowerCase(),
-        duration
-      );
-    }
+    videoUrl = await generateZeus(
+      image,
+      prompt,
+      resolution.toLowerCase(),
+      duration
+    );
 
     renderVideo(result, videoUrl);
     saveCreation(
@@ -678,10 +606,7 @@ $("generateBtn").onclick = async () => {
     showMessage(result, "Video generation failed: " + error.message);
   } finally {
     button.disabled = false;
-    button.textContent =
-      provider === "minimax"
-        ? "Generate with MiniMax"
-        : "Generate with Zeus";
+    button.textContent = "Generate with Zeus";
   }
 };
 
