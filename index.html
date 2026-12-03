@@ -98,16 +98,57 @@
 
       <!-- CREATE -->
       <section id="view-media" class="view">
+
         <div class="section-heading">
           <div>
             <h1>Create</h1>
-            <p>Turn images into AI-generated videos.</p>
+            <p>Your AI image and video studio.</p>
           </div>
         </div>
 
+        <!-- IMAGE GENERATION -->
         <div class="panel">
-          <h2>Zeus Video Generator</h2>
-          <p class="hint">Powered by API18 — Zeus 1.0</p>
+          <h2>AI Image Generator</h2>
+          <p class="hint">Powered by Cloudflare Workers AI — FLUX.1 Schnell</p>
+
+          <label for="imagePrompt">Image description</label>
+          <textarea
+            id="imagePrompt"
+            rows="4"
+            maxlength="2048"
+            placeholder="Describe the image you want MikeAI to create..."
+          ></textarea>
+
+          <button id="generateImageBtn" class="primary-btn" type="button">
+            Generate Image
+          </button>
+
+          <div id="imageResult" class="result-box" aria-live="polite">
+            Your generated image will appear here.
+          </div>
+        </div>
+
+        <!-- IMAGE UPLOAD -->
+        <div class="panel" style="margin-top:16px">
+          <h2>Image Library</h2>
+          <p class="hint">
+            Upload an image from your iPhone or use an existing image URL.
+          </p>
+
+          <label for="mediaFile">Choose an image</label>
+          <input
+            id="mediaFile"
+            type="file"
+            accept="image/jpeg,image/png,image/webp,image/bmp"
+          >
+
+          <button id="uploadImageBtn" class="primary-btn" type="button">
+            Upload Image
+          </button>
+
+          <div id="uploadResult" class="result-box" aria-live="polite">
+            Your uploaded image will appear here.
+          </div>
 
           <label for="mediaImageUrl">Image URL</label>
           <input
@@ -118,16 +159,30 @@
           >
 
           <p class="hint">
-            Enter a publicly accessible HTTPS image URL.
-            JPEG, PNG, WEBP, and BMP images are supported.
+            Generated and uploaded images can be used as the starting frame
+            for video generation.
+          </p>
+        </div>
+
+        <!-- VIDEO GENERATION -->
+        <div class="panel" style="margin-top:16px">
+          <h2>Image-to-Video Studio</h2>
+          <p class="hint">
+            Turn an image into a video using your selected AI provider.
           </p>
 
-          <label for="mediaPrompt">Describe your video</label>
+          <label for="videoProvider">Video provider</label>
+          <select id="videoProvider">
+            <option value="zeus">Zeus 1.0 — API18</option>
+            <option value="minimax">MiniMax H3 Max — fal.ai</option>
+          </select>
+
+          <label for="mediaPrompt">Video description</label>
           <textarea
             id="mediaPrompt"
             rows="5"
             maxlength="2500"
-            placeholder="Describe the movement, camera angle, atmosphere, and what happens in the video..."
+            placeholder="Describe movement, camera motion, actions, lighting, and atmosphere..."
           ></textarea>
 
           <div class="two-col">
@@ -136,6 +191,8 @@
               <select id="mediaResolution">
                 <option value="480p">480p</option>
                 <option value="720p">720p</option>
+                <option value="768P">768P</option>
+                <option value="1080P">1080P</option>
               </select>
             </label>
 
@@ -152,14 +209,23 @@
             Generate Video
           </button>
 
-          <div
-            id="mediaResult"
-            class="result-box"
-            aria-live="polite"
-          >
+          <div id="mediaResult" class="result-box" aria-live="polite">
             Your generated video will appear here.
           </div>
         </div>
+
+        <!-- FUTURE MEDIA LIBRARY -->
+        <div class="panel" style="margin-top:16px">
+          <h2>My Creations</h2>
+          <p class="hint">
+            A future home for your generated images and videos.
+          </p>
+
+          <div id="creationLibrary" class="result-box">
+            Your saved creations will appear here as this feature is added.
+          </div>
+        </div>
+
       </section>
 
       <!-- MEMORY -->
@@ -194,6 +260,7 @@
 
   <!-- SETTINGS -->
   <dialog id="settingsDialog">
+
     <form method="dialog" class="dialog-head">
       <div>
         <h2>MikeAI settings</h2>
@@ -241,8 +308,8 @@
       </button>
 
       <p class="hint">
-        Works with an OpenAI-compatible chat-completions endpoint.
-        This starter does not include a bundled on-device language model.
+        Chat uses your configured backend. Keep private API credentials
+        on the server rather than placing them in public front-end code.
       </p>
 
     </div>
