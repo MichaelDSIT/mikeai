@@ -18,7 +18,9 @@ export async function onRequestPost({ request, env }) {
     const limited = await enforceRateLimit(env, request, "CHAT_LIMITER");
     if (limited) return limited;
 
-    const parsed = await readJsonBody(request, MAX_BODY);\n    if (parsed.response) return parsed.response;\n    const body = parsed.body;
+    const parsed = await readJsonBody(request, MAX_BODY);
+    if (parsed.response) return parsed.response;
+    const body = parsed.body;
     if (!Array.isArray(body.messages) || body.messages.length < 1 || body.messages.length > MAX_MESSAGES) {
       return jsonError("Send between 1 and 40 messages.", 400);
     }
