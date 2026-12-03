@@ -1,4 +1,4 @@
-import { enforceRateLimit, isDisabled, jsonError, tooLarge } from "./_shared/guards.js";
+import { enforceRateLimit, isDisabled, jsonError, readJsonBody, tooLarge } from "./_shared/guards.js";
 
 export async function onRequestPost({ request, env }) {
   try {
@@ -9,7 +9,7 @@ export async function onRequestPost({ request, env }) {
     if (limited) return limited;
 
     if (!env.API18_KEY) return jsonError("API18_KEY is missing.", 500);
-    const body = await request.json();
+    const parsed = await readJsonBody(request, 12 * 1024);\n    if (parsed.response) return parsed.response;\n    const body = parsed.body;
 
     if (typeof body.image !== "string" || !/^https:\/\//i.test(body.image) ||
         typeof body.prompt !== "string" || !body.prompt.trim() || body.prompt.length > 2500)
