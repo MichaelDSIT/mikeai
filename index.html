@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="en">
 <head>
@@ -10,12 +11,21 @@
   <link rel="stylesheet" href="styles.css">
   <title>MikeAI</title>
 </head>
+
 <body>
   <div class="app-shell">
+
     <header class="topbar">
-      <div class="brand"><div class="brand-mark">M</div><div><strong>MikeAI</strong><small>Your personal AI</small></div></div>
+      <div class="brand">
+        <div class="brand-mark">M</div>
+        <div>
+          <strong>MikeAI</strong>
+          <small>Your personal AI</small>
+        </div>
+      </div>
       <button id="settingsBtn" class="icon-btn" aria-label="Settings">⚙</button>
     </header>
+
     <nav class="tabs" aria-label="Main sections">
       <button class="tab active" data-view="chat">Chat</button>
       <button class="tab" data-view="browser">Web</button>
@@ -24,19 +34,61 @@
     </nav>
 
     <main>
+
+      <!-- CHAT -->
       <section id="view-chat" class="view active">
-        <div class="section-heading"><div><h1>Chat</h1><p>Ask MikeAI anything.</p></div><button id="newChatBtn" class="quiet-btn">＋ New chat</button></div>
+        <div class="section-heading">
+          <div>
+            <h1>Chat</h1>
+            <p>Ask MikeAI anything.</p>
+          </div>
+          <button id="newChatBtn" class="quiet-btn">＋ New chat</button>
+        </div>
+
         <div id="chatList" class="chat-list" aria-live="polite"></div>
+
         <form id="chatForm" class="composer">
-          <textarea id="prompt" rows="2" placeholder="Message MikeAI…" aria-label="Message MikeAI"></textarea>
-          <div class="composer-bottom"><span id="connectionState" class="status">Set up a model in Settings</span><button class="send-btn" type="submit">Send ↑</button></div>
+          <textarea
+            id="prompt"
+            rows="2"
+            placeholder="Message MikeAI…"
+            aria-label="Message MikeAI"
+          ></textarea>
+
+          <div class="composer-bottom">
+            <span id="connectionState" class="status">Set up a model in Settings</span>
+            <button class="send-btn" type="submit">Send ↑</button>
+          </div>
         </form>
       </section>
 
+      <!-- WEB -->
       <section id="view-browser" class="view">
-        <div class="section-heading"><div><h1>Web</h1><p>Search the web or open a site.</p></div></div>
-        <form id="searchForm" class="search-form"><input id="webQuery" placeholder="Search the web or enter a URL" autocomplete="off"><button type="submit">Go</button></form>
-        <div class="browser-note"><strong>MikeAI Web</strong><p>For privacy and compatibility, websites open in a separate browser tab. Return here to keep chatting. Paste text or a link into Chat to discuss it.</p></div>
+        <div class="section-heading">
+          <div>
+            <h1>Web</h1>
+            <p>Search the web or open a site.</p>
+          </div>
+        </div>
+
+        <form id="searchForm" class="search-form">
+          <input
+            id="webQuery"
+            placeholder="Search the web or enter a URL"
+            autocomplete="off"
+          >
+          <button type="submit">Go</button>
+        </form>
+
+        <div class="browser-note">
+          <strong>MikeAI Web</strong>
+          <p>
+            Websites open in a separate browser tab.
+            Return here to keep chatting. Paste text or a link
+            into Chat to discuss it.
+          </p>
+        </div>
+
         <div class="quick-sites">
           <a href="https://www.google.com" target="_blank" rel="noopener">Google ↗</a>
           <a href="https://duckduckgo.com" target="_blank" rel="noopener">DuckDuckGo ↗</a>
@@ -44,39 +96,158 @@
         </div>
       </section>
 
+      <!-- CREATE -->
       <section id="view-media" class="view">
-        <div class="section-heading"><div><h1>Create</h1><p>Connect an image or video generation service.</p></div></div>
+        <div class="section-heading">
+          <div>
+            <h1>Create</h1>
+            <p>Turn images into AI-generated videos.</p>
+          </div>
+        </div>
+
         <div class="panel">
-          <label for="mediaPrompt">Describe what you want to create</label>
-          <textarea id="mediaPrompt" rows="4" placeholder="A cinematic photo of…"></textarea>
-          <div class="two-col"><label>Type<select id="mediaType"><option value="image">Image</option><option value="video">Video</option></select></label><label>Provider endpoint<input id="mediaEndpoint" placeholder="https://your-service.example/generate"></label></div>
-          <button id="generateBtn" class="primary-btn">Send generation request</button>
-          <p class="hint">This sends your prompt to the endpoint you configure. Provider-specific authentication and request formats may need an adapter; never put a secret API key in a public website.</p>
-          <div id="mediaResult" class="result-box">Your generated result or provider response will appear here.</div>
+          <h2>Zeus Video Generator</h2>
+          <p class="hint">Powered by API18 — Zeus 1.0</p>
+
+          <label for="mediaImageUrl">Image URL</label>
+          <input
+            id="mediaImageUrl"
+            type="url"
+            placeholder="https://example.com/image.jpg"
+            autocomplete="url"
+          >
+
+          <p class="hint">
+            Enter a publicly accessible HTTPS image URL.
+            JPEG, PNG, WEBP, and BMP images are supported.
+          </p>
+
+          <label for="mediaPrompt">Describe your video</label>
+          <textarea
+            id="mediaPrompt"
+            rows="5"
+            maxlength="2500"
+            placeholder="Describe the movement, camera angle, atmosphere, and what happens in the video..."
+          ></textarea>
+
+          <div class="two-col">
+            <label for="mediaResolution">
+              Resolution
+              <select id="mediaResolution">
+                <option value="480p">480p</option>
+                <option value="720p">720p</option>
+              </select>
+            </label>
+
+            <label for="mediaDuration">
+              Duration
+              <select id="mediaDuration">
+                <option value="5">5 seconds</option>
+                <option value="8">8 seconds</option>
+              </select>
+            </label>
+          </div>
+
+          <button id="generateBtn" class="primary-btn" type="button">
+            Generate Video
+          </button>
+
+          <div
+            id="mediaResult"
+            class="result-box"
+            aria-live="polite"
+          >
+            Your generated video will appear here.
+          </div>
         </div>
       </section>
 
+      <!-- MEMORY -->
       <section id="view-memory" class="view">
-        <div class="section-heading"><div><h1>Memory</h1><p>Notes saved on this iPhone.</p></div></div>
-        <form id="memoryForm" class="memory-form"><textarea id="memoryInput" rows="3" placeholder="Add something MikeAI should remember…"></textarea><button class="primary-btn" type="submit">Save memory</button></form>
+        <div class="section-heading">
+          <div>
+            <h1>Memory</h1>
+            <p>Notes saved on this iPhone.</p>
+          </div>
+        </div>
+
+        <form id="memoryForm" class="memory-form">
+          <textarea
+            id="memoryInput"
+            rows="3"
+            placeholder="Add something MikeAI should remember…"
+          ></textarea>
+          <button class="primary-btn" type="submit">Save memory</button>
+        </form>
+
         <div id="memoryList" class="memory-list"></div>
-        <p class="hint">Memory and chat history are stored in this browser on this device. Clearing Safari website data can erase them. They do not automatically sync to other devices.</p>
+
+        <p class="hint">
+          Memory and chat history are stored in this browser
+          on this device. Clearing Safari website data can erase them.
+          They do not automatically sync to other devices.
+        </p>
       </section>
+
     </main>
   </div>
 
+  <!-- SETTINGS -->
   <dialog id="settingsDialog">
-    <form method="dialog" class="dialog-head"><div><h2>MikeAI settings</h2><p>Connect a model and personalize the assistant.</p></div><button class="icon-btn" value="cancel" aria-label="Close">✕</button></form>
+    <form method="dialog" class="dialog-head">
+      <div>
+        <h2>MikeAI settings</h2>
+        <p>Connect a model and personalize the assistant.</p>
+      </div>
+      <button class="icon-btn" value="cancel" aria-label="Close">✕</button>
+    </form>
+
     <div class="settings-body">
-      <label>Model API endpoint<input id="apiEndpoint" placeholder="https://your-server.example/v1/chat/completions"></label>
-      <label>Model name<input id="modelName" placeholder="model-name"></label>
-      <label>API key <input id="apiKey" type="password" placeholder="Optional; stored on this device"></label>
-      <label>Assistant personality<textarea id="personality" rows="3">You are MikeAI, a practical, friendly personal assistant. Be direct, honest about limitations, and explain things clearly.</textarea></label>
-      <label class="check-row"><input id="useMemory" type="checkbox" checked> Include saved memory in chat requests</label>
-      <button id="saveSettingsBtn" class="primary-btn" type="button">Save settings</button>
-      <p class="hint">Works with an OpenAI-compatible chat-completions endpoint, including a server you control. This starter does not include a bundled on-device language model. For private local inference, connect a compatible model server on your own network; hosting it on this same iPhone is not supported by this starter.</p>
+
+      <label>
+        Model API endpoint
+        <input
+          id="apiEndpoint"
+          placeholder="https://your-server.example/v1/chat/completions"
+        >
+      </label>
+
+      <label>
+        Model name
+        <input id="modelName" placeholder="model-name">
+      </label>
+
+      <label>
+        API key
+        <input
+          id="apiKey"
+          type="password"
+          placeholder="Optional; stored on this device"
+        >
+      </label>
+
+      <label>
+        Assistant personality
+        <textarea id="personality" rows="3">You are MikeAI, a practical, friendly personal assistant. Be direct, honest about limitations, and explain things clearly.</textarea>
+      </label>
+
+      <label class="check-row">
+        <input id="useMemory" type="checkbox" checked>
+        Include saved memory in chat requests
+      </label>
+
+      <button id="saveSettingsBtn" class="primary-btn" type="button">
+        Save settings
+      </button>
+
+      <p class="hint">
+        Works with an OpenAI-compatible chat-completions endpoint.
+        This starter does not include a bundled on-device language model.
+      </p>
+
     </div>
   </dialog>
+
   <script src="app.js"></script>
 </body>
 </html>
