@@ -109,7 +109,7 @@
         <!-- IMAGE GENERATION -->
         <div class="panel">
           <h2>AI Image Generator</h2>
-          <p class="hint">Powered by Cloudflare Workers AI — FLUX.1 Schnell</p>
+          <p class="hint">Powered by Cloudflare Workers AI — FLUX.1 Schnell. Each generation uses your Cloudflare AI allowance.</p>
 
           <label for="imagePrompt">Image description</label>
           <textarea
@@ -168,13 +168,12 @@
         <div class="panel" style="margin-top:16px">
           <h2>Image-to-Video Studio</h2>
           <p class="hint">
-            Turn an image into a video using your selected AI provider.
+            Turn an image into a video. Paid video requests are sent to the selected provider.
           </p>
 
           <label for="videoProvider">Video provider</label>
           <select id="videoProvider">
             <option value="zeus">Zeus 1.0 — API18</option>
-            <option value="minimax">MiniMax H3 Max — fal.ai</option>
           </select>
 
           <label for="mediaPrompt">Video description</label>
@@ -270,28 +269,6 @@
     </form>
 
     <div class="settings-body">
-
-      <label>
-        Model API endpoint
-        <input
-          id="apiEndpoint"
-          placeholder="https://your-server.example/v1/chat/completions"
-        >
-      </label>
-
-      <label>
-        Model name
-        <input id="modelName" placeholder="model-name">
-      </label>
-
-      <label>
-        API key
-        <input
-          id="apiKey"
-          type="password"
-          placeholder="Optional; stored on this device"
-        >
-      </label>
 
       <label>
         Assistant personality
