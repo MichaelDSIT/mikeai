@@ -19,9 +19,6 @@ let memories = store.get("memories", []);
 let creations = store.get("creations", []);
 
 let settings = store.get("settings", {
-  endpoint: "/api/chat",
-  model: "cloudflare",
-  key: "",
   personality: "You are MikeAI, a practical, friendly personal assistant. Be direct, honest about limitations, and explain things clearly.",
   useMemory: true
 });
@@ -105,9 +102,6 @@ document.querySelectorAll(".tab").forEach(tab => {
 // SETTINGS
 
 function syncSettings() {
-  $("apiEndpoint").value = settings.endpoint || "/api/chat";
-  $("modelName").value = settings.model || "cloudflare";
-  $("apiKey").value = settings.key || "";
   $("personality").value = settings.personality || "";
   $("useMemory").checked = settings.useMemory !== false;
   $("connectionState").textContent = "MikeAI Cloudflare chat connected";
@@ -120,9 +114,6 @@ $("settingsBtn").onclick = () => {
 
 $("saveSettingsBtn").onclick = () => {
   settings = {
-    endpoint: "/api/chat",
-    model: "cloudflare",
-    key: $("apiKey").value.trim(),
     personality: $("personality").value.trim(),
     useMemory: $("useMemory").checked
   };
@@ -521,10 +512,7 @@ function updateVideoOptions() {
     resolution.value = current;
   }
 
-  $("generateBtn").textContent =
-    provider === "minimax"
-      ? "Generate with MiniMax"
-      : "Generate with Zeus";
+  $("generateBtn").textContent = "Generate with Zeus";
 }
 
 $("videoProvider").addEventListener("change", updateVideoOptions);
@@ -683,7 +671,7 @@ $("generateBtn").onclick = async () => {
     saveCreation(
       "video",
       videoUrl,
-      provider === "minimax" ? "MiniMax H3 Max" : "Zeus 1.0"
+      "Zeus 1.0"
     );
 
   } catch (error) {
@@ -707,8 +695,29 @@ if ("serviceWorker" in navigator) {
 
 // INITIALIZE
 
+async function loadServiceStatus() {
+  try {
+    const response = await fetch("/api/status", { cache: "no-store" });
+    if (!response.ok) throw new Error("Status unavailable");
+    const status = await response.json();
+
+    $("chatForm").querySelector('button[type="submit"]').disabled = !status.chatEnabled;
+    $("generateImageBtn").disabled = !status.imageEnabled;
+    $("generateBtn").disabled = !status.videoEnabled;
+
+    if (!status.chatEnabled) $("connectionState").textContent = "Chat temporarily disabled";
+    else $("connectionState").textContent = "MikeAI Cloudflare chat ready";
+
+    if (!status.imageEnabled) showMessage($("imageResult"), "Image generation is temporarily disabled.");
+    if (!status.videoEnabled) showMessage($("mediaResult"), "Video generation is temporarily disabled.");
+  } catch {
+    $("connectionState").textContent = "Could not check service status";
+  }
+}
+
 updateVideoOptions();
 renderChat();
 renderMemory();
 renderCreations();
 syncSettings();
+loadServiceStatus();
