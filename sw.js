@@ -1,5 +1,5 @@
 
-const CACHE = "mikeai-shell-v2";
+const CACHE = "mikeai-shell-v3";
 
 const FILES = [
   "./",
