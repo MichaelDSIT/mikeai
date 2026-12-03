@@ -25,7 +25,9 @@ export async function onRequestPost({ request, env }) {
     if (!env.CF_ACCOUNT_ID || !env.CLOUDFLARE_API_TOKEN || !env.MEDIA_BUCKET || !env.R2_PUBLIC_URL)
       return jsonError("Cloudflare credentials or R2 configuration are missing.", 500);
 
-    const parsed = await readJsonBody(request, 8 * 1024);\n    if (parsed.response) return parsed.response;\n    const { prompt } = parsed.body;
+    const parsed = await readJsonBody(request, 8 * 1024);
+    if (parsed.response) return parsed.response;
+    const { prompt } = parsed.body;
     if (typeof prompt !== "string" || !prompt.trim() || prompt.length > MAX_PROMPT)
       return jsonError("Enter an image prompt up to 2048 characters.", 400);
 
