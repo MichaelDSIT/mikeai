@@ -37,14 +37,31 @@ export async function onRequestPost({ request, env }) {
 
     const data = await response.json();
 
+    if (!response.ok) {
+      const providerError = data.error;
+      const message =
+        typeof providerError === "string"
+          ? providerError
+          : providerError?.message ||
+            data.message ||
+            "Zeus generation failed.";
+
+      return Response.json({
+        success: false,
+        error: message,
+        errorType: providerError?.type || null,
+        details: providerError?.details || null
+      }, { status: response.status });
+    }
+
     return Response.json(data, {
       status: response.status
     });
 
   } catch (error) {
-    return Response.json(
-      { error: error.message },
-      { status: 500 }
-    );
+    return Response.json({
+      success: false,
+      error: error.message || "Video generation failed."
+    }, { status: 500 });
   }
 }
