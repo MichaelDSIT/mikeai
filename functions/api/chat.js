@@ -1,4 +1,4 @@
-import { enforceRateLimit, isDisabled, jsonError, tooLarge } from "./_shared/guards.js";
+import { enforceRateLimit, isDisabled, jsonError, readJsonBody, tooLarge } from "./_shared/guards.js";
 
 const MAX_BODY = 32 * 1024;
 const MAX_MESSAGES = 40;
@@ -18,7 +18,7 @@ export async function onRequestPost({ request, env }) {
     const limited = await enforceRateLimit(env, request, "CHAT_LIMITER");
     if (limited) return limited;
 
-    const body = await request.json();
+    const parsed = await readJsonBody(request, MAX_BODY);\n    if (parsed.response) return parsed.response;\n    const body = parsed.body;
     if (!Array.isArray(body.messages) || body.messages.length < 1 || body.messages.length > MAX_MESSAGES) {
       return jsonError("Send between 1 and 40 messages.", 400);
     }
