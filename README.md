@@ -1,44 +1,76 @@
-# MikeAI — iPhone PWA starter
+# MikeAI
 
-This is a Progressive Web App starter intended to be hosted on HTTPS and added to the iPhone Home Screen from Safari.
+MikeAI is a mobile-first Progressive Web App hosted on Cloudflare Pages.
 
-## Included
-- Mobile-first MikeAI interface
-- Chat history stored in browser local storage
-- Editable personality prompt
-- User-managed memory notes stored locally and optionally sent with chat requests
-- Web search / URL launcher (opens websites in a separate browser tab)
-- Image/video generation request panel for a configurable provider endpoint
-- Offline app shell caching
+## Current architecture
 
-## Important limitations
-- This is a working front-end starter, not a complete autonomous AI model.
-- No language model is bundled. Add an OpenAI-compatible chat-completions endpoint in Settings. This can be a server you control; the app itself does not require OpenAI.
-- For a local/private model, run a compatible model server on a computer or home server you control and connect to it over your network. This starter does not run a large language model directly on the iPhone.
-- Website content cannot reliably be embedded/read inside this PWA because many sites block framing and browser cross-origin rules prevent arbitrary page scraping. The Web tab opens sites separately.
-- Media generation is provider-dependent. The starter sends `{ "prompt": "...", "type": "image" | "video" }`; many providers need a custom adapter, authentication, or a backend proxy.
-- Do not put private API keys into a public deployment. The optional chat key is stored in this browser on the device; a production app should use a secure backend.
-- Chat and memory are local to this browser installation. Clearing website data may erase them; there is no cloud sync or encryption in this starter.
+- Front end: `index.html`, `app.js`, and `styles.css`
+- Chat: Cloudflare Workers AI through `functions/api/chat.js`
+- Image generation: Cloudflare FLUX.1 Schnell through `functions/api/image.js`
+- Uploads and generated image storage: Cloudflare R2 through `functions/api/upload.js`
+- Image-to-video: Zeus 1.0 through API18 at `functions/api/video.js`
+- Service status: `functions/api/status.js`
+- Shared API validation and optional rate limiting: `functions/api/_shared/guards.js`
 
-## Publish with GitHub Pages
-1. Create a GitHub account and a new public repository named `mikeai`.
-2. Upload the contents of this folder to the repository root (not the ZIP itself).
-3. In the repository, open **Settings → Pages**.
-4. Choose **Deploy from a branch**, select `main` and `/ (root)`, then Save.
-5. Wait for GitHub Pages to publish the site. Your URL will look like `https://YOUR-USERNAME.github.io/mikeai/`.
+The app's chat, memories, and creation index are stored in the browser on the current device. Video results currently remain at the provider's returned URL; they are not automatically copied into R2.
 
-## Install on iPhone 14
-1. Open the published HTTPS address in **Safari** (not an in-app browser).
-2. Tap **Share** → **Add to Home Screen**.
-3. Name it `MikeAI`, enable **Open as Web App** if shown, then tap **Add**.
+## Required Cloudflare configuration
 
-## Connect a chat model
-In MikeAI, tap the gear:
-- Model API endpoint: your OpenAI-compatible `/v1/chat/completions` URL
-- Model name: the model identifier expected by your server
-- API key: optional, depending on your server
+Configure these as Pages environment variables/secrets (not in front-end code):
 
-The server must allow browser CORS requests from your deployed site. For a local network server, your iPhone and server must be on the same Wi-Fi. A public HTTPS backend is more reliable when away from home.
+- `CF_ACCOUNT_ID`
+- `CLOUDFLARE_API_TOKEN`
+- `API18_KEY`
+- `R2_PUBLIC_URL`
 
-## Next development steps
-A production-ready version should add a secure backend, provider-specific media adapters, real web search/page extraction, encrypted export/import, and a tested on-device inference engine if iOS browser support and device memory permit.
+Bind the R2 bucket as `MEDIA_BUCKET`.
+
+Keep API tokens and provider keys as secrets. Never commit their values to GitHub.
+
+## Emergency switches
+
+The following variables can be set to the literal string `false` to turn off the corresponding server endpoint:
+
+- `CHAT_ENABLED=false`
+- `IMAGE_GENERATION_ENABLED=false`
+- `VIDEO_GENERATION_ENABLED=false`
+
+If a switch is not set, that feature remains enabled. The status endpoint at `/api/status` reports feature availability without exposing secrets.
+
+fal.ai / MiniMax is intentionally disabled unless `FAL_VIDEO_ENABLED=true` is explicitly set. Do not enable it until its current content policy and billing are reviewed for the intended use.
+
+## Usage protection
+
+The API validates request sizes and fields before sending requests to paid or quota-limited providers. Chat output is capped at 1,200 tokens. The front end prevents normal repeated clicks while a request is running.
+
+Optional Cloudflare Rate Limiting bindings are supported by the API code:
+
+- `CHAT_LIMITER`
+- `IMAGE_LIMITER`
+- `UPLOAD_LIMITER`
+- `VIDEO_LIMITER`
+
+Each binding must expose Cloudflare's `limit({ key })` method. When configured, the API uses the visitor IP as the rate-limit key. Without these bindings, the optional code does not enforce a per-IP rate limit.
+
+**Important:** MikeAI is currently a public site with no user login. Request validation and emergency switches are not a substitute for rate limiting or authentication. Before relying on the public deployment, configure Cloudflare dashboard rate-limiting rules for at least `/api/chat`, `/api/image`, `/api/upload`, and `/api/video`. Choose limits that match your usage budget. Check the rules after deployment; no dashboard rules are created by this repository.
+
+## Deployment
+
+The project is deployed through Cloudflare Pages and connected to the GitHub repository. Commits to the configured production branch may trigger an automatic deployment. Check the Cloudflare Pages deployment status after each batch of commits.
+
+After front-end changes, the service worker cache version is incremented so iPhone clients can receive updated files. If an installed PWA still shows an old version, close and reopen it or refresh the site in Safari.
+
+## Cost and testing notes
+
+- Loading the app and checking `/api/status` do not call an AI model.
+- Uploading an image to R2 does not call an AI model, but it uses R2 storage and operations.
+- Chat and image generation call Cloudflare Workers AI and may consume the account's AI allowance.
+- Video generation sends a paid request to API18.
+- No generation tests are performed as part of repository code changes. Test generation manually only when you are ready and understand the provider charge.
+
+## Known limitations / next work
+
+- No user login or account-level usage quotas yet.
+- Dashboard rate limiting still needs to be configured by the account owner.
+- Video outputs are not yet copied into R2.
+- SaladCloud / Wan video generation is still research-only; no GPU deployment or credits have been purchased.
