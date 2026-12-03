@@ -23,6 +23,15 @@ let settings = store.get("settings", {
   useMemory: true
 });
 
+// Remove obsolete client-side API settings from older app versions.
+// Provider credentials belong in Cloudflare secrets, never browser storage.
+if (settings.key || settings.endpoint || settings.model) {
+  delete settings.key;
+  delete settings.endpoint;
+  delete settings.model;
+  store.set("settings", settings);
+}
+
 function saveMessages() {
   store.set("messages", messages);
 }
