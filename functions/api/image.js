@@ -1,143 +1,68 @@
+import { enforceRateLimit, isDisabled, jsonError, tooLarge } from "./_shared/guards.js";
 
 const MAX_PROMPT = 2048;
 
 function detectImageFormat(bytes) {
-  // PNG
-  if (
-    bytes[0] === 0x89 &&
-    bytes[1] === 0x50 &&
-    bytes[2] === 0x4e &&
-    bytes[3] === 0x47
-  ) {
+  if (bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47)
     return { extension: "png", type: "image/png" };
-  }
-
-  // JPEG
-  if (
-    bytes[0] === 0xff &&
-    bytes[1] === 0xd8 &&
-    bytes[2] === 0xff
-  ) {
+  if (bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff)
     return { extension: "jpg", type: "image/jpeg" };
-  }
-
-  // WEBP
-  if (
-    bytes[0] === 0x52 &&
-    bytes[1] === 0x49 &&
-    bytes[2] === 0x46 &&
-    bytes[3] === 0x46 &&
-    bytes[8] === 0x57 &&
-    bytes[9] === 0x45 &&
-    bytes[10] === 0x42 &&
-    bytes[11] === 0x50
-  ) {
+  if (bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x46 &&
+      bytes[8] === 0x57 && bytes[9] === 0x45 && bytes[10] === 0x42 && bytes[11] === 0x50)
     return { extension: "webp", type: "image/webp" };
-  }
-
   return null;
 }
 
 export async function onRequestPost({ request, env }) {
   try {
-    if (
-      !env.CF_ACCOUNT_ID ||
-      !env.CLOUDFLARE_API_TOKEN ||
-      !env.MEDIA_BUCKET ||
-      !env.R2_PUBLIC_URL
-    ) {
-      return Response.json(
-        { error: "Cloudflare credentials or R2 configuration are missing." },
-        { status: 500 }
-      );
-    }
+    if (isDisabled(env, "IMAGE_GENERATION_ENABLED"))
+      return jsonError("Image generation is temporarily disabled by the site owner.", 503);
+    if (tooLarge(request, 8 * 1024)) return jsonError("Image request is too large.", 413);
+
+    const limited = await enforceRateLimit(env, request, "IMAGE_LIMITER");
+    if (limited) return limited;
+
+    if (!env.CF_ACCOUNT_ID || !env.CLOUDFLARE_API_TOKEN || !env.MEDIA_BUCKET || !env.R2_PUBLIC_URL)
+      return jsonError("Cloudflare credentials or R2 configuration are missing.", 500);
 
     const { prompt } = await request.json();
+    if (typeof prompt !== "string" || !prompt.trim() || prompt.length > MAX_PROMPT)
+      return jsonError("Enter an image prompt up to 2048 characters.", 400);
 
-    if (
-      typeof prompt !== "string" ||
-      !prompt.trim() ||
-      prompt.length > MAX_PROMPT
-    ) {
-      return Response.json(
-        { error: "Enter an image prompt up to 2048 characters." },
-        { status: 400 }
-      );
-    }
-
-    const endpoint =
-      `https://api.cloudflare.com/client/v4/accounts/${env.CF_ACCOUNT_ID}/ai/run/@cf/black-forest-labs/flux-1-schnell`;
-
-    const response = await fetch(endpoint, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${env.CLOUDFLARE_API_TOKEN}`,
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        prompt: prompt.trim(),
-        steps: 4
-      })
-    });
+    const response = await fetch(
+      `https://api.cloudflare.com/client/v4/accounts/${env.CF_ACCOUNT_ID}/ai/run/@cf/black-forest-labs/flux-1-schnell`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${env.CLOUDFLARE_API_TOKEN}`,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ prompt: prompt.trim(), steps: 4 })
+      }
+    );
 
     const data = await response.json();
+    if (!response.ok || !data.success)
+      return jsonError(data.errors?.[0]?.message || "Image generation failed.", response.status || 502);
+    if (!data.result?.image) return jsonError("The image model returned no image.", 502);
 
-    if (!response.ok || !data.success) {
-      return Response.json(
-        {
-          error:
-            data.errors?.[0]?.message ||
-            "Image generation failed."
-        },
-        { status: response.status || 502 }
-      );
-    }
-
-    if (!data.result?.image) {
-      return Response.json(
-        { error: "The image model returned no image." },
-        { status: 502 }
-      );
-    }
-
-    const binary = Uint8Array.from(
-      atob(data.result.image),
-      c => c.charCodeAt(0)
-    );
-
+    const binary = Uint8Array.from(atob(data.result.image), c => c.charCodeAt(0));
     const format = detectImageFormat(binary);
+    if (!format) return jsonError("Cloudflare returned an unsupported image format.", 502);
 
-    if (!format) {
-      return Response.json(
-        { error: "Cloudflare returned an unsupported image format." },
-        { status: 502 }
-      );
-    }
-
-    const key =
-      `generated/${crypto.randomUUID()}.${format.extension}`;
-
+    const key = `generated/${crypto.randomUUID()}.${format.extension}`;
     await env.MEDIA_BUCKET.put(key, binary, {
-      httpMetadata: {
-        contentType: format.type,
-        cacheControl: "public, max-age=31536000"
-      }
+      httpMetadata: { contentType: format.type, cacheControl: "public, max-age=31536000" }
     });
 
-    const base = env.R2_PUBLIC_URL.replace(/\/+$/, "");
-    const imageUrl = `${base}/${key}`;
-
+    const base = env.R2_PUBLIC_URL.replace(/\\/+$/, "");
     return Response.json({
       success: true,
-      image: imageUrl,
+      image: `${base}/${key}`,
       key,
       format: format.type
-    });
-
+    }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
-    return Response.json(
-      { error: error.message || "Image generation failed." },
-      { status: 500 }
-    );
+    return jsonError(error.message || "Image generation failed.", 500);
   }
 }
