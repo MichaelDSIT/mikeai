@@ -3,20 +3,20 @@ const MODEL = "minimax/h3-max/image-to-video";
 
 export async function onRequestGet({ request, env }) {
   try {
-    if (!env.FAL) {
-      return Response.json(
-        { error: "FAL secret is missing." },
-        { status: 500 }
-      );
+    const falKey = env.FAL_KEY;
+
+    if (!falKey) {
+      return Response.json({
+        error: "FAL_KEY secret is missing."
+      }, { status: 500 });
     }
 
     const requestId = new URL(request.url).searchParams.get("id");
 
     if (!requestId) {
-      return Response.json(
-        { error: "Missing request ID." },
-        { status: 400 }
-      );
+      return Response.json({
+        error: "Missing request ID."
+      }, { status: 400 });
     }
 
     const encodedId = encodeURIComponent(requestId);
@@ -24,20 +24,17 @@ export async function onRequestGet({ request, env }) {
 
     const statusResponse = await fetch(`${base}/status`, {
       headers: {
-        Authorization: `Key ${env.FAL}`
+        Authorization: `Key ${falKey}`
       }
     });
 
     const status = await statusResponse.json();
 
     if (!statusResponse.ok) {
-      return Response.json(
-        {
-          error: "MiniMax status check failed.",
-          details: status
-        },
-        { status: statusResponse.status }
-      );
+      return Response.json({
+        error: "MiniMax status check failed.",
+        details: status
+      }, { status: statusResponse.status });
     }
 
     if (status.status === "FAILED") {
@@ -57,20 +54,17 @@ export async function onRequestGet({ request, env }) {
 
     const resultResponse = await fetch(base, {
       headers: {
-        Authorization: `Key ${env.FAL}`
+        Authorization: `Key ${falKey}`
       }
     });
 
     const result = await resultResponse.json();
 
     if (!resultResponse.ok) {
-      return Response.json(
-        {
-          error: "Could not retrieve MiniMax result.",
-          details: result
-        },
-        { status: resultResponse.status }
-      );
+      return Response.json({
+        error: "Could not retrieve MiniMax result.",
+        details: result
+      }, { status: resultResponse.status });
     }
 
     return Response.json({
@@ -79,9 +73,8 @@ export async function onRequestGet({ request, env }) {
     });
 
   } catch (error) {
-    return Response.json(
-      { error: error.message || "Status check failed." },
-      { status: 500 }
-    );
+    return Response.json({
+      error: error.message || "Status check failed."
+    }, { status: 500 });
   }
 }
