@@ -30,3 +30,15 @@ export function jsonError(message, status = 400) {
     headers: { "Cache-Control": "no-store" }
   });
 }
+
+export async function readJsonBody(request, maxBytes) {
+  const raw = await request.text();
+  if (new TextEncoder().encode(raw).byteLength > maxBytes) {
+    return { response: jsonError("Request body is too large.", 413) };
+  }
+  try {
+    return { body: JSON.parse(raw) };
+  } catch {
+    return { response: jsonError("Request must contain valid JSON.", 400) };
+  }
+}
