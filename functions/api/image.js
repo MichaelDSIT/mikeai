@@ -57,7 +57,7 @@ export async function onRequestPost({ request, env }) {
       httpMetadata: { contentType: format.type, cacheControl: "public, max-age=31536000" }
     });
 
-    const base = env.R2_PUBLIC_URL.replace(/\\/+$/, "");
+    const base = env.R2_PUBLIC_URL.replace(/\/+$/, "");
     return Response.json({
       success: true,
       image: `${base}/${key}`,
