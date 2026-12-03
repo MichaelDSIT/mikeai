@@ -3,8 +3,12 @@ const MODEL = "minimax/h3-max/image-to-video";
 
 export async function onRequestPost({ request, env }) {
   try {
-    if (!env.FAL) {
-      return Response.json({ error: "FAL secret is missing." }, { status: 500 });
+    const falKey = env.FAL_KEY;
+
+    if (!falKey) {
+      return Response.json({
+        error: "FAL_KEY secret is missing."
+      }, { status: 500 });
     }
 
     const body = await request.json();
@@ -18,7 +22,7 @@ export async function onRequestPost({ request, env }) {
     const response = await fetch(`https://queue.fal.run/${MODEL}`, {
       method: "POST",
       headers: {
-        Authorization: `Key ${env.FAL}`,
+        Authorization: `Key ${falKey}`,
         "Content-Type": "application/json"
       },
       body: JSON.stringify({
@@ -35,7 +39,8 @@ export async function onRequestPost({ request, env }) {
 
     if (!response.ok) {
       return Response.json({
-        error: data.detail || data.message || "MiniMax request failed."
+        error: data.detail || data.message || "MiniMax request failed.",
+        details: data
       }, { status: response.status });
     }
 
